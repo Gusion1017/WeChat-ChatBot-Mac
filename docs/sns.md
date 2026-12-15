@@ -21,8 +21,8 @@
 > **范围**：读取朋友圈时间线（纯文字与图片动态）、评论/点赞、单条详情（当前主动补齐不可用：Mac UI 不触发 0xd2，objectdetail 路线放弃；回退时间线缓存，sns.db 只读兜底探针已实现）
 > 与图片下载；`mmsnssync` 增量同步（`CmdBuf` 外层信封解包 + cmd45/46 解码；Type=11 仅产 `sns_comment_hint`，真正未识别命令才计入 unsupported）；
 > 发布朋友圈为分阶段能力（仅文字、完全自动发布；固定**部分可见**并只发给已选目标好友，本迭代不提供公开）；
-> **评论与回复已真机验证（P4，App 端到端；4.2.0.17 2026-11-08，4.2.1.3 2026-11-22，4.2.1.5 2026-11-26）**。
-> **4.2.1.3（2026-11-22 真机）与 4.2.1.5（2026-11-26 真机）**：发布 / 评论 / 回复 / 主动同步 / 时间线主动刷新
+> **评论与回复已真机验证（P4，App 端到端；4.2.0.17 2026-11-08，4.2.1.3 2026-11-22，4.2.1.5 2026-11-26，4.2.1.9 2026-11-27，4.2.1.12 2026-12-15）**。
+> **4.2.1.3（2026-11-22）、4.2.1.5（2026-11-26）、4.2.1.9（2026-11-27）与 4.2.1.12（2026-12-15）真机**：发布 / 评论 / 回复 / 主动同步 / 时间线主动刷新
 > 均已真机验证；hook 的 `task_layout_mismatch` 安全闸保留（捕获 vtable 与版本表不一致时拒绝发送，
 > 防未来版本漂移，不是功能限制）。赞/取消赞与 objectop 写接口仍未打通（503），userpage 主动发送未验证（passive）。
 > **P7 AI 自动互动（2026-11-09 新增；2026-11-10 回复链路真机闭环；2026-11-11 起互动对象改为复用聊天白名单私聊对象；2026-11-22 4.2.1.3 评论/回复/自动互动真机闭环）**：机器人运行期间只对「聊天白名单里的私聊对象」
@@ -827,7 +827,7 @@ hook/script.js（微信进程）
 
 ### 6.1 版本 JSON 与运行期覆盖
 
-**仓库版本 JSON**（4.2.1.5 / 4.2.1.3 / 4.2.0.17 / 4.2.0.12 有 SNS 段；4.2.1.3 与 4.2.1.5 的
+**仓库版本 JSON**（4.2.1.12 / 4.2.1.9 / 4.2.1.5 / 4.2.1.3 / 4.2.0.17 / 4.2.0.12 有 SNS 段；4.2.1.3、4.2.1.5、4.2.1.9 与 4.2.1.12 的
 发布/评论/回复/同步均已真机验证，4.2.0.17/4.2.0.12 历史验证范围见 §8）：
 
 | 键 | 仓库默认 | 说明 |
@@ -836,8 +836,8 @@ hook/script.js（微信进程）
 | `snsProbe` | `"false"` | 调试探针（额外捕获日志、`/sns/sync` 的 `debug_commands`；默认关，不写产品日志/遥测） |
 | `snsDbRead` | 缺省（无键 = `false`） | 显式开启 sns.db 只读探针（`/sns/db/schema`）；与 `snsProbe` 任一为 `true` 即可用。App 运行期不下发，仅版本 JSON 手工设置；不返回 key/内容 |
 | SNS 任务锚点键 | 由实现写入 | 各 op 的任务锚点字段（具体键名与值只维护在版本 JSON，不写入文档）；缺键时该 op 的发送返回 503 `sns_channel_unconfigured`（不影响聊天） |
-| `snsTimelineBodyReturn` / `snsSyncBodyReturn` / `snsPostBodyReturn` | 4.2.1.5 / 4.2.1.3 / 4.2.0.17 写入 | 请求体捕获/重放的 **BL 返回点**锚点（必须是 4 字节对齐的真实调用返回地址，不是 vtable 槽位入口）；4.2.1.3 于 2026-11-22 修正三个值后**真机确认** timeline 主动刷新可用（`source=native`、`body_captured=true`、`ready=true`）；4.2.1.5 的值由 4.2.1.3 静态重定位生成（58/58 地址键 `verified` / `high`），读写在 2026-11-26 真机验证；4.2.0.12 JSON 缺省 → 不捕获请求体（读取回退被动缓存；发布样本无法捕获，`/sns/post` 返回 503 `sns_publish_unavailable`） |
-| `snsCommentBodyReturn` | 4.2.1.5 / 4.2.1.3 写入（可选键） | `autoBufferWrite` 处按该返回地址捕获**原生评论请求体**；仅当 `SnsAction` Type==2 且无 field 9/12 时写入 `bodies.comment`，点赞体（Type=1）与回复体不会覆盖模板，解析失败保留旧模板。具体值只维护在 `hook/versions/*.json`（本文不重复地址）；`scripts/check_hook_template.py` 将其作为可选键校验 4 字节对齐（模板占位符 97） |
+| `snsTimelineBodyReturn` / `snsSyncBodyReturn` / `snsPostBodyReturn` | 4.2.1.12 / 4.2.1.9 / 4.2.1.5 / 4.2.1.3 / 4.2.0.17 写入 | 请求体捕获/重放的 **BL 返回点**锚点（必须是 4 字节对齐的真实调用返回地址，不是 vtable 槽位入口）；4.2.1.3 于 2026-11-22 修正三个值后**真机确认** timeline 主动刷新可用（`source=native`、`body_captured=true`、`ready=true`）；4.2.1.5 的值由 4.2.1.3、4.2.1.9 的值由 4.2.1.5、4.2.1.12 的值由 4.2.1.9 静态重定位生成（58/58 地址键 `verified` / `high`），分别在 2026-11-26 / 2026-11-27 / 2026-12-15 真机验证；4.2.0.12 JSON 缺省 → 不捕获请求体（读取回退被动缓存；发布样本无法捕获，`/sns/post` 返回 503 `sns_publish_unavailable`） |
+| `snsCommentBodyReturn` | 4.2.1.12 / 4.2.1.9 / 4.2.1.5 / 4.2.1.3 写入（可选键） | `autoBufferWrite` 处按该返回地址捕获**原生评论请求体**；仅当 `SnsAction` Type==2 且无 field 9/12 时写入 `bodies.comment`，点赞体（Type=1）与回复体不会覆盖模板，解析失败保留旧模板。具体值只维护在 `hook/versions/*.json`（本文不重复地址）；`scripts/check_hook_template.py` 将其作为可选键校验 4 字节对齐（模板占位符 97） |
 
 **App 运行期覆盖**（`AppStore+Runtime.nativeSendConfigOverrides` 生成 `runtime/hook-*.json`）：
 
@@ -967,7 +967,7 @@ hook/script.js（微信进程）
 | 分组/部分可见好友列表 | 未实现 | P4+；UI 隐藏 |
 | 私密可见性（private） | ⚠️ 未成功 | 真机尝试无回包、未出现在时间线；mac 侧可能不支持仅自己可见。生产仍拒绝 public |
 | 本地 DB 兜底 | ✅ schema + 评论补全 + P7 自动回复真机闭环 | 默认关闭；只读解密到容器 tmp、查完删除；key 缓存 0600；timeline 按 signed feed_id 补评论（§4.2）；DB 32 位 comment_id 已确认可作 reply_comment_id（comment_id_confirmed） |
-| 主动发送（4.2.0.17 / 4.2.1.3 / 4.2.1.5） | ✅ 机制已打通（timeline + post + comment + reply + sync 真机验证） | timeline：复用真实 service + 克隆 closure + 捕获请求体，slot13 提交后拿到 decoder 回包（连续 3 次）。post：逐字段保留模板未知字段 + ClientCheckDat，partial 与 public（联调）均成功回包并出现在时间线；**private 2026-11-08 复测返回成功但微信 UI 不显示**。comment：真实请求模板 patch 后成功（§1.4） |
+| 主动发送（4.2.0.17 / 4.2.1.3 / 4.2.1.5 / 4.2.1.9 / 4.2.1.12） | ✅ 机制已打通（timeline + post + comment + reply + sync 真机验证） | timeline：复用真实 service + 克隆 closure + 捕获请求体，slot13 提交后拿到 decoder 回包（连续 3 次）。post：逐字段保留模板未知字段 + ClientCheckDat，partial 与 public（联调）均成功回包并出现在时间线；**private 2026-11-08 复测返回成功但微信 UI 不显示**。comment：真实请求模板 patch 后成功（§1.4） |
 | 读取（4.2.0.17） | ✅ 可用（手动触发） | 手动打开一次朋友圈后，hook 捕获真实响应；`source=passive` 返回 10 条动态（已真机验证） |
 | 设置运行期生效边界 | ⚠️ 两套口径 | App 侧自动发布调度器按设置签名即时重建（需机器人运行/启动中）；bridge 运行期开关（`snsEnable`/`snsWrite` 及派生的 `snsReadMode`）只在启动 bridge 时下发，面板显示「配置待生效」。**未实现** bridge 配置热更新 |
 | 自动发布调度 | 🧪 代码已实现；2026-11-10 修复前实测「到点→配额跳过」，修复后待运行期复验 | v2 两种时机（时段内随机 / 固定时间点）、必须显式选择发布对象、每对象每日上限/最小间隔、每轮目标间隔 ≥61s、本机 ledger 持久化；只在机器人运行/启动中创建调度器；写通道就绪前失败并记录。跳过原因写入 `SnsPublishRunSummary.skipNote`；所有对象当日额度用尽时直接顺延次日第一个时刻，不再「到点→跳过」；面板可重置今日计数后重排 |

@@ -19,8 +19,9 @@ Hook / 微信版本相关的变更会注明目标微信版本与验证方式。
   朋友圈时间线主动刷新（`source=native`）、仅文字发布（部分可见，仅目标好友，`post_id` 回包且
   时间线可见）、评论、增量同步（`commands` / 游标 / 事件）与回复他人评论（`reply_to` 正确）
   全部验证，微信无崩溃。
+- **补充复测（2026-12-15）**：群聊 @、拍一拍、引用、图片 / 语音入站与下载、语音发送均通过。
 - 新增 [`docs/releases/4.2.1.12.md`](docs/releases/4.2.1.12.md)，记录静态结果、验证矩阵、
-  升级 / 回退与未复测范围。
+  升级 / 回退与验证范围。
 
 ### 变更
 
@@ -29,6 +30,13 @@ Hook / 微信版本相关的变更会注明目标微信版本与验证方式。
   `scripts/package_release.sh` 与 App 的 `WeChatVersionSupport.knownPairs` 同步；
   `unverifiedHookVersions` / `snsWriteSuppressedVersions` 保持为空。
 - App 版本升至 **4.2.6 (build 44)**。
+
+### 修复
+
+- 补齐适配收尾遗漏：设置 → Hook 的 R3 帮助与「收发适配」文案、Issue 模板的微信版本下拉、
+  `CONTRIBUTING.md` 与 `docs/*` 的版本 / 验证范围枚举；`wxport registration` 把
+  `SettingsView.swift`、`CONTRIBUTING.md` 与 Issue 模板纳入检查，`LocalizationCoverageTests`
+  增加 SettingsView 文案与 `knownPairs` / 本地化键同步的断言。
 
 ## [4.2.5] — 2026-11-27
 

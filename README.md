@@ -36,8 +36,8 @@ memory, voice and image understanding.
 
 | 微信版本 | 支持 |
 | --- | --- |
-| 4.2.1.12 (270604) | ✅ 入站文本、R3 文本发送、通讯录、朋友圈读取 / 发布 / 评论（2026-12-15）；默认目标 |
-| 4.2.1.9 (270601) | ✅ 入站文本、R3 文本发送、通讯录、朋友圈读取 / 发布 / 评论（2026-11-27） |
+| 4.2.1.12 (270604) | ✅ 入站文本（群聊 @、拍一拍、引用）、图片 / 语音入站与下载、R3 文本发送、语音发送、通讯录、朋友圈读取 / 发布 / 评论 / 回复 / 同步（2026-12-15）；默认目标 |
+| 4.2.1.9 (270601) | ✅ 入站文本、R3 文本发送、通讯录、朋友圈读取 / 发布 / 评论 / 回复 / 同步（2026-11-27） |
 | 4.2.1.5 (270597) | ✅ 入站文本、R3 文本发送、通讯录、朋友圈读取 / 发布 / 评论 / 回复 / 同步（2026-11-26） |
 | 4.2.1.3 (270595) | ✅ R3 文本发送、入站、通讯录、朋友圈读取 / 发布 / 评论 / 回复 / 同步、AI 自动互动 |
 | 4.2.0.17 (270353) | ✅ 注入 / 重签、入站、通讯录、R3 文本发送；部分媒体能力未复测 |
@@ -154,8 +154,8 @@ OneBot 桥接为上游项目的 GPL-3.0 衍生，改动见 [`bridge/NOTICE`](bri
 
 | WeChat version | Support |
 | --- | --- |
-| 4.2.1.12 (270604) | ✅ inbound text, R3 text send, contacts, Moments read/post/comment (2026-12-15); default target |
-| 4.2.1.9 (270601) | ✅ inbound text, R3 text send, contacts, Moments read/post/comment (2026-11-27) |
+| 4.2.1.12 (270604) | ✅ inbound text (group @, pat, quote), image/voice inbound & download, R3 text send, voice send, contacts, Moments read/post/comment/reply/sync (2026-12-15); default target |
+| 4.2.1.9 (270601) | ✅ inbound text, R3 text send, contacts, Moments read/post/comment/reply/sync (2026-11-27) |
 | 4.2.1.5 (270597) | ✅ inbound text, R3 text send, contacts, Moments read/post/comment/reply/sync (2026-11-26) |
 | 4.2.1.3 (270595) | ✅ R3 text send, inbound, contacts, Moments read/post/comment/reply/sync, AI auto-engagement |
 | 4.2.0.17 (270353) | ✅ injection/re-sign, inbound, contacts, R3 text send; some media not retested |

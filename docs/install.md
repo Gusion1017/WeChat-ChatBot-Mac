@@ -20,8 +20,9 @@
 > 微信版本必须**精确匹配列表**；不在列表时向导会提示不匹配，不要强行安装 Hook。
 > 安装脚本默认以 **4.2.1.12 (270604)** 为目标，4.2.1.9 (270601)、4.2.1.5 (270597)、4.2.1.3 (270595) 与四个 4.2.0.x 为保留版本；4.1.x 的版本表与门禁已移除。
 > 4.2.1.12 已真机验证：注入/启动、入站消息（正文/时间）、R3 文本发送（接收方确认）、通讯录、
-> 朋友圈读取 / 发布 / 评论（`hookVerified=true`，58/58 地址键 `verified`），详见
+> 朋友圈读取 / 发布 / 评论 / 回复 / 同步（`hookVerified=true`，58/58 地址键 `verified`），详见
 > [`releases/4.2.1.12.md`](releases/4.2.1.12.md)。
+> 同日晚补充复测：群聊 @、拍一拍、引用、图片 / 语音入站与下载、语音发送均通过。
 > 4.2.1.9 保留完整验证结论：注入/启动、入站消息、R3 文本发送、通讯录、朋友圈读写（2026-11-27），详见
 > [`releases/4.2.1.9.md`](releases/4.2.1.9.md)。
 > 4.2.1.5 保留完整验证结论：入站文本、R3 文本发送、通讯录、朋友圈发布/评论/回复/同步（2026-11-26），详见
@@ -240,7 +241,7 @@ shasum -a 256 -c WeChat-AI-4.2.6.zip.sha256
 | 微信从 App Store 安装，或 `/Applications/WeChat.app` 属主是 root | Hook 需要当前用户可写 `/Applications/WeChat.app`。App Store 版路径/签名不同，建议换官网 arm64 版；属主异常时重装微信，或在明确风险后 `sudo chown -R "$USER":staff /Applications/WeChat.app`。可用 `ls -ld /Applications/WeChat.app` 检查 |
 | 打开后没有窗口 | 这是菜单栏 App：启动时显示主窗口；关闭窗口后 Dock 图标消失，仅保留菜单栏。**左键**单击顶部菜单栏图标开合状态面板，面板内提供「打开主窗口」、启停、设置与退出；右键 / Control-左键不执行操作 |
 | 换微信账号后聊天记录、记忆、会话设置会切换吗 | **会，且旧账号数据不会被删除。** App 以当前登录的微信账号为边界：聊天记录/记忆卡（角色目录）/会话设置/机器人配置/人格/定时任务/新媒体自动切到该账号自己的档案（`~/Library/Application Support/WeChatAI/accounts/<wxid>/`）；AI 通道/Keychain/Hook/OneBot/本地 TTS 安装与音色/崩溃与 bridge 日志仍全局共享。升级旧版时会把旧单库复制到旧 `settings.onebot.self_id` 所属账号（只 copy 不删，旧媒体保留），因此升级后需要**切回原微信账号**才能看到旧聊天。运行中换号会停止机器人、提示后需手动重新启动；App 不提供手动选库。未登录时数据先写 `_unassigned`，登录后自动认领。详见 [`accounts.md`](accounts.md) |
-| 启动机器人提示「Hook 地址表尚未真机验证」 | 只有 `hookVerified=false` 的版本会被启动门禁拦住。4.2.1.12 已真机验证注入/启动、入站消息、R3 文本发送（接收方确认）、通讯录、朋友圈读取/发布/评论（2026-12-15）；4.2.1.9 已真机验证注入/启动、入站消息、R3 文本发送（接收方确认）、通讯录、朋友圈读取/发布/评论（2026-11-27）；4.2.1.5 已真机验证入站文本/R3 文本发送/通讯录/朋友圈读写（2026-11-26）；4.2.1.3 已真机验证入站/R3/通讯录/timeline 主动刷新/发布/评论/回复/同步；hook 的 `task_layout_mismatch` 安全闸只会在捕获 vtable 与版本表不一致时拒绝，属于防漂移机制。若自定义 `versionConfigPath` 指向 `hookVerified=false` 的 JSON，也会被阻止。 |
+| 启动机器人提示「Hook 地址表尚未真机验证」 | 只有 `hookVerified=false` 的版本会被启动门禁拦住。4.2.1.12 已真机验证注入/启动、入站消息、R3 文本发送（接收方确认）、通讯录、朋友圈读取/发布/评论/回复/同步（2026-12-15）；4.2.1.9 已真机验证注入/启动、入站消息、R3 文本发送（接收方确认）、通讯录、朋友圈读取/发布/评论/回复/同步（2026-11-27）；4.2.1.5 已真机验证入站文本/R3 文本发送/通讯录/朋友圈读写（2026-11-26）；4.2.1.3 已真机验证入站/R3/通讯录/timeline 主动刷新/发布/评论/回复/同步；hook 的 `task_layout_mismatch` 安全闸只会在捕获 vtable 与版本表不一致时拒绝，属于防漂移机制。若自定义 `versionConfigPath` 指向 `hookVerified=false` 的 JSON，也会被阻止。 |
 | 安装 Hook 失败：`Operation not permitted` / `ditto: ... Operation not permitted` | macOS 的**App 管理**权限拒绝写入 `/Applications/WeChat.app`。到 系统设置 → 隐私与安全性 → App 管理，打开 **WeChat AI**（若在终端/DSH 里执行脚本，也打开对应终端/DSH）；完全退出并重新打开 App 后重试。设置 → Hook 与首次向导会给出同样提示和「打开 App 管理设置」按钮 |
 | 微信版本不匹配 | 支持 4.2.1.12 (270604) / 4.2.1.9 (270601) / 4.2.1.5 (270597) / 4.2.1.3 (270595) / 4.2.0.17 (270353) / 4.2.0.12 (270348) / 4.2.0.9 (270345) / 4.2.0.5 (270341)；4.1.x 已移除支持。App 会在总览/设置 → Hook 显示版本+build 与实际检测路径，版本不在列表时标「未适配」并禁用安装。用 `/usr/libexec/PlistBuddy -c 'Print :WeChatBundleVersion' /Applications/WeChat.app/Contents/Info.plist` 与 `:CFBundleVersion` 核对（微信 4.x 优先写 `WeChatBundleVersion`；缺失时才回退 `CFBundleShortVersionString`，4.2.1.5 / 4.2.1.3 机器上后者是 `4.2.1`，按它会误判为不在支持列表）。其他版本需自行适配、用 `WECHAT_SUPPORTED_VERSION`/`WECHAT_SUPPORTED_BUILD` 覆盖或还原，**不要强装** |
 | 微信装在 `~/Applications` 或状态卡显示「非设置路径」 | App 会自动从运行中的微信/LaunchServices 发现路径并按它检测；到「设置 → Hook」点「使用检测路径」把设置同步过去即可（安装/还原也会使用实际检测路径） |

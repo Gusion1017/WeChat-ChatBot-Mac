@@ -164,9 +164,10 @@ python3 tools/wechat_port/cli.py registration \
   默认版本/打包版本
 - `app/Sources/WeChatBot/Services/WeChatAppDetection.swift`：`knownPairs`、
   `unverifiedHookVersions`、`snsWriteSuppressedVersions`（新版本完成 §5.1 后必须为空）
-- `app/Packaging/{zh-Hans,en}.lproj/Localizable.strings`：版本列表文案
+- `app/Packaging/{zh-Hans,en}.lproj/Localizable.strings` 与
+  `app/Sources/WeChatBot/Views/SettingsView.swift`：版本列表文案（后者两处硬编码列表与本地化键逐字一致）
 - `README.md`、`docs/architecture.md`、`docs/install.md`、`docs/releases/`、
-  `CONTRIBUTING.md`、`CHANGELOG.md`
+  `CONTRIBUTING.md`、`CHANGELOG.md`、`.github/ISSUE_TEMPLATE/bug_report.yml`
 
 **默认版本切换**：新版本未真机验证前，保持上一版为默认目标；只把新版本加入
 `KNOWN_VERSION_PAIRS`（并保留 `hookVerified=false`）。真机验证通过后再切默认。
@@ -287,7 +288,8 @@ PYTHONPATH=tools python3 -m unittest discover -s tools/wechat_port/tests -v
   实机 2026-11-27 验证注入/启动、入站消息、R3 文本发送、通讯录与朋友圈读写。
 - 同家族小版本继续验证：`4.2.1.9 → 4.2.1.12` 地址键 **58/58**（`verified` 29 + `high` 29，
   0 个 `medium`/`review`/`unresolved`），SNS 五组锚点与四个 `BodyReturn` 全部保留；
-  实机 2026-12-15 验证注入/启动、入站消息、R3 文本发送、通讯录与朋友圈读写。
+  实机 2026-12-15 验证注入/启动、入站消息、R3 文本发送、通讯录与朋友圈读写，并补充复测
+  群聊 @、拍一拍、引用、图片 / 语音入站与下载、语音发送。
 - 其他回测：`4.2.0.9 → 4.2.0.12` **34/34**；`4.2.1.3 → 4.2.1.3` 自检 **58/58**。
 - 大版本重编译压力测试：`4.2.0.17 → 4.2.1.3` **31/57**；其余 26 个全部是
   `medium/review`（没有把错误地址标成 `verified`），需人工反汇编/探针处理。

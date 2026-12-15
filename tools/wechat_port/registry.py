@@ -25,12 +25,15 @@ PRIMARY_FILES = [
 UI_FILES = [
     "app/Packaging/zh-Hans.lproj/Localizable.strings",
     "app/Packaging/en.lproj/Localizable.strings",
+    "app/Sources/WeChatBot/Views/SettingsView.swift",
 ]
 
 DOC_FILES = [
     "README.md",
     "docs/architecture.md",
     "docs/install.md",
+    "CONTRIBUTING.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
     "docs/releases/4.2.1.md",
 ]
 

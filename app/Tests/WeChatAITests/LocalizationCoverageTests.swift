@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import WeChatAI
 
 /// 英文界面文案完整性：`L()/Lf()` 找不到 key 时英文界面会回退中文。
 ///
@@ -100,6 +101,30 @@ final class LocalizationCoverageTests: XCTestCase {
                 text.contains("4.2.1.5"),
                 "\(language) 文案缺少历史微信 4.2.1.5"
             )
+        }
+
+        // SettingsView 里有两处硬编码版本列表（R3 帮助与「收发适配」标题）。
+        // 它们必须随 knownPairs 一起更新，且本地化键要与源码逐字一致。
+        let versionList = WeChatVersionSupport.knownPairs.map(\.version).joined(separator: " / ")
+        let keys = [
+            "支持微信 \(versionList)。捕获后排队消息会自动重发；仅支持文本。",
+            "微信 \(versionList) 收发适配",
+        ]
+        let settings = try String(
+            contentsOf: Self.appRoot.appendingPathComponent(
+                "Sources/WeChatBot/Views/SettingsView.swift"
+            ),
+            encoding: .utf8
+        )
+        for key in keys {
+            XCTAssertTrue(settings.contains(key), "SettingsView 的版本文案未与 knownPairs 同步：\(key)")
+            for language in ["en", "zh-Hans"] {
+                let url = Self.appRoot.appendingPathComponent(
+                    "Packaging/\(language).lproj/Localizable.strings"
+                )
+                let text = try String(contentsOf: url, encoding: .utf8)
+                XCTAssertTrue(text.contains(key), "\(language) 本地化缺少 SettingsView 文案键：\(key)")
+            }
         }
     }
 
