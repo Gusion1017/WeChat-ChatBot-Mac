@@ -1,6 +1,6 @@
 # 文档索引
 
-> 文档只描述**当前版本 4.2.5**。历史变更见 [`CHANGELOG.md`](../CHANGELOG.md)，历史发布说明见
+> 文档只描述**当前版本 4.2.6**。历史变更见 [`CHANGELOG.md`](../CHANGELOG.md)，历史发布说明见
 > [`releases/`](releases/)。
 
 ## 核心文档
@@ -23,9 +23,9 @@
 
 ## 发布记录
 
-- App 发布说明：最新 [`releases/4.2.5.md`](releases/4.2.5.md)（版本号 `4.2.5 (build 43)`）
-- 微信版本适配说明：[`releases/4.2.1.9.md`](releases/4.2.1.9.md)（默认目标 4.2.1.9，2026-11-27）；
-  上一版 [`releases/4.2.1.5.md`](releases/4.2.1.5.md)
+- App 发布说明：最新 [`releases/4.2.6.md`](releases/4.2.6.md)（版本号 `4.2.6 (build 44)`）
+- 微信版本适配说明：[`releases/4.2.1.12.md`](releases/4.2.1.12.md)（默认目标 4.2.1.12，2026-12-15）；
+  上一版 [`releases/4.2.1.9.md`](releases/4.2.1.9.md)
 - 历史版本按版本号存放在 [`releases/`](releases/)，只用于追溯，不再作为操作手册。
 
 ## 约定

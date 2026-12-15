@@ -31,7 +31,7 @@ final class HookVerificationTests: XCTestCase {
         XCTAssertTrue(AppResources.versionConfigVerified(version: "4.2.1.3", explicitPath: missingURL.path))
     }
 
-    /// 4.2.1.9 / 4.2.1.5 / 4.2.1.3 写链路均已真机验证：启动门禁通过且不强制关闭朋友圈写。
+    /// 4.2.1.12 / 4.2.1.9 / 4.2.1.5 / 4.2.1.3 写链路均已真机验证：启动门禁通过且不强制关闭朋友圈写。
     func testVerifiedVersionAllowsStartupAndSNSWrite() {
         XCTAssertTrue(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.3", configVerified: true))
         XCTAssertFalse(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.3", configVerified: false))
@@ -39,6 +39,7 @@ final class HookVerificationTests: XCTestCase {
         XCTAssertFalse(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.0.17", configVerified: false))
         XCTAssertTrue(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.5", configVerified: true))
         XCTAssertTrue(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.9", configVerified: true))
+        XCTAssertTrue(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.12", configVerified: true))
         XCTAssertFalse(WeChatVersionSupport.suppressesSNSWrite(version: "4.2.1.5"),
                        "4.2.1.5 朋友圈读写已验证，不再强制只读")
         XCTAssertFalse(WeChatVersionSupport.suppressesSNSWrite(version: "4.2.1.3"),
@@ -64,6 +65,18 @@ final class HookVerificationTests: XCTestCase {
         XCTAssertFalse(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.9", configVerified: false))
         XCTAssertFalse(WeChatVersionSupport.suppressesSNSWrite(version: "4.2.1.9"),
                        "4.2.1.9 朋友圈读写已验证，不再强制只读")
+        XCTAssertTrue(WeChatVersionSupport.unverifiedHookVersions.isEmpty,
+                      "已完成适配的版本不得留在未验证门禁名单")
+    }
+
+    /// 4.2.1.12 于 2026-12-15 完成真机验证（含朋友圈读写）：版本表 `hookVerified=true`
+    /// 时允许启动，配置未验证时仍阻止，且不强制关闭写链路。
+    func testVerified42112AllowsStartup() {
+        XCTAssertTrue(WeChatVersionSupport.isKnown(version: "4.2.1.12", build: "270604"))
+        XCTAssertTrue(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.12", configVerified: true))
+        XCTAssertFalse(WeChatVersionSupport.isHookAdaptationVerified(version: "4.2.1.12", configVerified: false))
+        XCTAssertFalse(WeChatVersionSupport.suppressesSNSWrite(version: "4.2.1.12"),
+                       "4.2.1.12 朋友圈读写已验证，不再强制只读")
         XCTAssertTrue(WeChatVersionSupport.unverifiedHookVersions.isEmpty,
                       "已完成适配的版本不得留在未验证门禁名单")
     }
